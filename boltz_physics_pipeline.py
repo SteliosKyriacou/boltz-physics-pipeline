@@ -35,7 +35,7 @@ properties:
     
     # Run Boltz using isolated results folder to prevent YAML reformatting
     boltz_cmd = [
-        "/home/node/.openclaw/workspace/miniconda/envs/openfe_elite/bin/boltz",
+        "boltz",
         "predict", str(yaml_path),
         "--out_dir", str(out_path / "boltz_results"),
         "--use_msa_server",
@@ -47,8 +47,9 @@ properties:
     ]
     
     env = os.environ.copy()
-    env["BOLTZ_CACHE"] = "/home/node/.openclaw/workspace/boltz_cache"
-    env["LD_LIBRARY_PATH"] = f"/home/node/.openclaw/workspace/miniconda/envs/openfe_elite/lib:{env.get('LD_LIBRARY_PATH', '')}"
+    # If BOLTZ_CACHE is not set, it will default to ~/.boltz
+    if "BOLTZ_CACHE" not in env:
+        env["BOLTZ_CACHE"] = str(Path.home() / ".boltz")
     
     subprocess.run(boltz_cmd, env=env, check=True)
     
@@ -74,20 +75,16 @@ properties:
     if not cif_file:
         raise RuntimeError("CRITICAL: No structure (CIF) generated for physics refinement.")
         
-    # Calling the established hardened physics script with inherited env
+    # Calling the standalone physics script
     physics_cmd = [
-        "/home/node/.openclaw/workspace/miniconda/envs/openfe_elite/bin/python",
-        "/home/node/.openclaw/workspace/Targets/JNK/scripts/phase2_skill_standard.py",
+        "python",
+        "phase2_physics.py",
         "--cif", str(cif_file),
         "--smiles", smiles,
         "--out", str(out_path)
     ]
     
-    # Ensure PATH includes conda bin for antechamber access
-    physics_env = env.copy()
-    physics_env["PATH"] = f"/home/node/.openclaw/workspace/miniconda/envs/openfe_elite/bin:{physics_env.get('PATH', '')}"
-    
-    subprocess.run(physics_cmd, env=physics_env, check=True)
+    subprocess.run(physics_cmd, env=env, check=True)
     
     # 4. LOAD PHYSICS RESULTS
     res_file = out_path / "phase2_results.json"

@@ -4,10 +4,8 @@ import subprocess
 import json
 
 # CONFIG
-DATA_CSV = "/home/node/.openclaw/workspace/Targets/Berkeley/FEM1B/SAR_sims/data/fem1b_sar.csv"
-PROJECT_DIR = "/home/node/.openclaw/workspace/Targets/Berkeley/FEM1B/SAR_sims"
-AUDITOR_PIPE = "/home/node/.openclaw/workspace/Agents/affinity-model-auditor/boltz_physics_pipeline.py"
-PYTHON_BIN = "/home/node/.openclaw/workspace/miniconda/envs/openfe_elite/bin/python"
+AUDITOR_PIPE = "boltz_physics_pipeline.py"
+PYTHON_BIN = "python"
 SEQ = "MEGLAGYVYKAASEGKVLTLAALLLNRSESDIRYLLGYVSQQGGQRSTPLIIAARNGHAKVVRLLLEHYRVQTQQTGTVRFDGYVIDGATALWCAAGAGHFEVVKLLVSHGANVNHTTVTNSTPLRAACFDGRLDIVKYLVENNANISIANKYDNTCLMIAAYKGHTDVVRYLLEQRADPNAKAHCGATALHFAAEAGHIDIVKELIKWRAAIVVNGHGMTPLKVAAESCKADVVELLLSHADCDRRSRIEALELLGASFANDRENYDIIKTYHYLYLAMLERFQDGDNILEKEVLPPIHAYGNRTECRNPQELESIRQDRDALHMEGLIVRERILGADNIDVSHPIIYRGAVYADNMEFEQCIKLWLHALHLRQKGNRNTHKDLLRFAQVFSQMIHLNETVKAPDIECVLRCSVLEIEQSMNRVKNISDADVHNAMDNYECNLYTFLYL"
 AUDITOR_CSV = os.path.join(PROJECT_DIR, "AUDITOR_RESULTS_FEM1B_SAR.csv")
 
@@ -18,9 +16,21 @@ def nmp_to_pic50(nmp):
         return None
 
 def main():
-    print("🦾 Auditor Agent: Initializing Full Campaign for ALL molecules...")
+    import argparse
+    parser = argparse.ArgumentParser(description="Run Boltz-Physics Auditor Sweep")
+    parser.add_argument("--csv", required=True, help="Input CSV file")
+    parser.add_argument("--seq", required=True, help="Protein sequence")
+    parser.add_argument("--out_dir", default="./results", help="Output directory")
+    args = parser.parse_args()
+
+    data_csv = args.csv
+    project_dir = args.out_dir
+    seq = args.seq
+    auditor_csv = os.path.join(project_dir, "AUDITOR_RESULTS.csv")
+
+    print(f"🦾 Auditor Agent: Initializing Campaign for {data_csv}...")
     
-    df = pd.read_csv(DATA_CSV)
+    df = pd.read_csv(data_csv)
     
     # Critical requirement: SMILES and Name must exist for simulation
     initial_count = len(df)
