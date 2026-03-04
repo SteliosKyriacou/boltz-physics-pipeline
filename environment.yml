@@ -1,0 +1,25 @@
+name: boltz-physics
+channels:
+  - conda-forge
+  - pytorch
+  - nvidia
+dependencies:
+  - python=3.10
+  - pytorch
+  - torchvision
+  - torchaudio
+  - pytorch-cuda=12.1
+  - pandas
+  - numpy
+  - matplotlib
+  - seaborn
+  - scipy
+  - click
+  - pyyaml
+  - pip
+  - pip:
+      - boltz
+      - pytorch-lightning
+      - openmm
+      - pdbfixer
+      - rdkit
